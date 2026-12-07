@@ -1,0 +1,26 @@
+[project]
+name = "cx-schedule"
+version = "0.1.0"
+description = "Unauthenticated Chaoxing shared timetable CLI, Agent Skill, and stateless FastMCP server"
+readme = "README.md"
+authors = [
+    { name = "nodaoli", email = "github@nodaoli.top" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp>=2.0.0,<5.0.0",
+    "httpx>=0.29.0",
+]
+
+[project.optional-dependencies]
+qr = [
+    "pillow>=13.0.0",
+    "zxing-cpp>=3.2.1",
+]
+
+[project.scripts]
+cx-schedule = "cx_schedule.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"

@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local personal timetable config, QR images, secrets & logs
+config.json
+*.png
+.env
+.env.*
+*.log
