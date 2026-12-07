@@ -9,6 +9,58 @@
 - 公开仓库：<https://github.com/icewolf-li/cx-schedule>
 - Magpie 直接下载 Skill：<https://github.com/icewolf-li/cx-schedule/tree/main/skills/cx-schedule>
 
+## 快速使用（一键安装 & 预设提示词）
+
+### 一键安装 Skill（日常主力）
+
+- **CLI 一键安装**（Codex / Claude Code / Cursor 等通用 Skills CLI）：
+  ```bash
+  npx skills add icewolf-li/cx-schedule --skill cx-schedule
+  ```
+- **Magpie 直接下载**：在 Magpie「从 GitHub 下载技能」中粘贴：
+  ```text
+  https://github.com/icewolf-li/cx-schedule/tree/main/skills/cx-schedule
+  ```
+
+安装后在技能目录执行 `Copy-Item config.example.json config.json`，将 `source` 改为你的超星课表分享链接或本地二维码图片路径即可。
+
+### 一键安装 MCP（云端备用）
+
+将下面命令中的 `https://<your-app>.fastmcp.app/mcp` 替换为你部署好的 FastMCP Cloud（或自托管）MCP 地址：
+
+- **Codex CLI**：
+  ```bash
+  codex mcp add cx-schedule --url https://<your-app>.fastmcp.app/mcp
+  ```
+  - 若使用 FastMCP Cloud 托管 OAuth，添加后运行 `codex mcp login cx-schedule` 完成登录授权。
+  - 若使用自建 `CX_API_KEY`，追加 `--bearer-token-env-var CX_API_KEY`。
+- **Claude Code**：
+  ```bash
+  claude mcp add --transport http cx-schedule https://<your-app>.fastmcp.app/mcp
+  ```
+  - 若使用自建 `CX_API_KEY`，追加 `--header "Authorization: Bearer <YOUR_API_KEY>"`。
+- **Cursor / Windsurf / Cherry Studio 等通用 MCP JSON**：
+  ```json
+  {
+    "mcpServers": {
+      "cx-schedule": {
+        "url": "https://<your-app>.fastmcp.app/mcp"
+      }
+    }
+  }
+  ```
+  - 若启用 `CX_API_KEY`，在 `cx-schedule` 对象内补充 `"headers": { "Authorization": "Bearer <YOUR_API_KEY>" }`。
+
+### 预设提示词（复制发给 AI 快速配置 MCP）
+
+```text
+帮我接入名为 `cx-schedule` 的超星课表 MCP（Streamable HTTP）：
+- MCP 地址：<替换为你的地址，如 https://your-app.fastmcp.app/mcp>
+- 鉴权方式：<FastMCP Cloud OAuth 登录 / 或 Bearer Token：YOUR_API_KEY>
+
+请按当前客户端格式写入 MCP 配置，连接后调用 `get_today_schedule` 验证能否正常返回今日课表。
+```
+
 ## 目录结构
 
 ```text
@@ -94,7 +146,7 @@ uv sync
 `mcp_server.py` 为无状态薄壳，不写本地磁盘、不依赖 `pillow` / `zxing-cpp`，开机即从环境变量读取配置，开学日期自动在内存中根据超星返回的 `firstWeekDate` 缓存：
 
 ### 入口点与运行方式
-- **FastMCP Cloud / Gateway**：入口填 `mcp_server.py:mcp`（仓库根目录已附带校验通过的 `fastmcp.json`；依赖会自动按 `pyproject.toml` 仅安装 `fastmcp` 与 `httpx`）。
+- **FastMCP Cloud / Gateway**：入口填 `mcp_server.py:mcp`（仓库根目录已附带校验通过的 `fastmcp.json`，仅声明 `fastmcp` 与 `httpx` 两个轻量依赖，不安装 `pillow` / `zxing-cpp`）。
 - **自托管 / Serverless ASGI**：`mcp_server.py` 同时导出无状态 HTTP ASGI 应用 `app = mcp.http_app(stateless_http=True)`，可直接运行 `uv run uvicorn mcp_server:app --host 0.0.0.0 --port 8000`（建议配合 `PYTHONDONTWRITEBYTECODE=1` 保证只读文件系统零写入）。
 
 ### 环境变量与鉴权归属
